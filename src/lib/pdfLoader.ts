@@ -1,10 +1,10 @@
 import * as pdfjsLib from "pdfjs-dist";
-import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+import PdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?worker";
 import { extractFromDocument, type PdfLike } from "../core/extractor";
 import type { TextItem } from "../core/types";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
-console.info("[pdfLoader] pdf.js version:", pdfjsLib.version, "workerSrc:", pdfWorker);
+pdfjsLib.GlobalWorkerOptions.workerPort = new PdfWorker();
+console.info("[pdfLoader] pdf.js version:", pdfjsLib.version, "worker: bundled ?worker port");
 
 export async function loadPdf(data: ArrayBuffer) {
   return pdfjsLib.getDocument({
@@ -12,6 +12,8 @@ export async function loadPdf(data: ArrayBuffer) {
     cMapUrl: "/pdfjs/cmaps/",
     cMapPacked: true,
     standardFontDataUrl: "/pdfjs/standard_fonts/",
+    disableFontFace: true,
+    useSystemFonts: false,
   }).promise;
 }
 
