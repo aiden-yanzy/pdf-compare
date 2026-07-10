@@ -4,6 +4,7 @@ import { extractFromDocument, type PdfLike } from "../core/extractor";
 import type { TextItem } from "../core/types";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
+console.info("[pdfLoader] pdf.js version:", pdfjsLib.version, "workerSrc:", pdfWorker);
 
 export async function loadPdf(data: ArrayBuffer) {
   return pdfjsLib.getDocument({
@@ -14,7 +15,25 @@ export async function loadPdf(data: ArrayBuffer) {
   }).promise;
 }
 
-export async function extractTextItems(data: ArrayBuffer): Promise<TextItem[]> {
-  const doc = await loadPdf(data);
-  return extractFromDocument(doc as unknown as PdfLike);
+export async function extractTextItems(
+  data: ArrayBuffer,
+  label = "pdf"
+): Promise<TextItem[]> {
+  console.info(`[extract:${label}] start, bytes=${data.byteLength}`);
+  let doc: Awaited<ReturnType<typeof loadPdf>>;
+  try {
+    doc = await loadPdf(data);
+  } catch (e) {
+    console.error(`[extract:${label}] getDocument failed`, e);
+    throw new Error(`[${label}] 加载文档失败: ${(e as Error).message}`);
+  }
+  console.info(`[extract:${label}] loaded, numPages=${doc.numPages}`);
+  try {
+    const items = await extractFromDocument(doc as unknown as PdfLike);
+    console.info(`[extract:${label}] done, textItems=${items.length}`);
+    return items;
+  } catch (e) {
+    console.error(`[extract:${label}] extractFromDocument failed`, e);
+    throw new Error(`[${label}] 提取文本失败: ${(e as Error).message}`);
+  }
 }

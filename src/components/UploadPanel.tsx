@@ -15,6 +15,7 @@ export function UploadPanel({ onReady }: Props) {
   const [cmpBuf, setCmpBuf] = useState<ArrayBuffer | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [detail, setDetail] = useState<string | null>(null);
 
   async function readFile(f: File, set: (b: ArrayBuffer) => void) {
     set(await f.arrayBuffer());
@@ -24,21 +25,26 @@ export function UploadPanel({ onReady }: Props) {
     if (!baseBuf || !cmpBuf) return;
     setBusy(true);
     setError(null);
+    setDetail(null);
     try {
-      const [b, c] = await Promise.all([
-        extractTextItems(baseBuf.slice(0)),
-        extractTextItems(cmpBuf.slice(0)),
-      ]);
+      const b = await extractTextItems(baseBuf.slice(0), "base");
+      const c = await extractTextItems(cmpBuf.slice(0), "compare");
       if (b.length === 0 || c.length === 0) {
         setError(
-          "该 PDF 无可提取文本（可能是扫描件），本工具不支持图片文字对比。"
+          `该 PDF 无可提取文本（可能是扫描件）。基准 ${b.length} 项，对比 ${c.length} 项。`
         );
         return;
       }
+      console.info("[compare] running diff…");
       setResult(comparePdfs(b, c));
+      console.info("[compare] done");
       onReady?.(baseBuf, cmpBuf);
     } catch (e) {
-      setError("无法解析 PDF：" + (e as Error).message);
+      const err = e as Error;
+      const full = `${err.name ?? "Error"}: ${err.message}\n${err.stack ?? "(no stack)"}`;
+      console.error("[UploadPanel] compare failed\n", full);
+      setError("无法解析 PDF：" + err.message);
+      setDetail(full);
     } finally {
       setBusy(false);
     }
@@ -67,7 +73,20 @@ export function UploadPanel({ onReady }: Props) {
           }
         />
       </label>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm text-red-600">{error}</p>
+          {detail && (
+            <pre className="text-xs bg-red-50 text-red-800 border border-red-200 rounded p-2 overflow-auto max-h-48 whitespace-pre-wrap">
+              {detail}
+            </pre>
+          )}
+          <p className="text-xs text-muted-foreground">
+            完整日志已输出到控制台（菜单 开发 → Web 检查器 / 右键 检查元素 →
+            Console）。
+          </p>
+        </div>
+      )}
       <Button disabled={!baseBuf || !cmpBuf || busy} onClick={run}>
         {busy ? "对比中…" : "开始对比"}
       </Button>
