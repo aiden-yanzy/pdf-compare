@@ -44,7 +44,10 @@ export function PdfCanvas({ page, scale, highlights }: Props) {
         height={viewport.height}
       >
         {highlights.flatMap((h) =>
-          h.rects.map((r, i) => (
+          h.rects.filter(
+            (r) =>
+              isFinite(r.x) && isFinite(r.y) && isFinite(r.width) && isFinite(r.height)
+          ).map((r, i) => (
             <rect
               key={h.diffId + i}
               x={r.x * scale}

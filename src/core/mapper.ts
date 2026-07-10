@@ -22,13 +22,17 @@ function wordsToRects(
       rows.get(key)!.push(cp);
     }
     for (const [, cps] of rows) {
-      const page = cps[0].page;
-      const minX = Math.min(...cps.map((c) => c.x));
-      const maxX = Math.max(...cps.map((c) => c.x + c.width));
-      const y = cps[0].y;
-      const height = Math.max(...cps.map((c) => c.height));
+      const finite = cps.filter(
+        (c) => isFinite(c.x) && isFinite(c.y) && isFinite(c.width) && isFinite(c.height)
+      );
+      if (finite.length === 0) continue;
+      const page = finite[0].page;
+      const minX = Math.min(...finite.map((c) => c.x));
+      const maxX = Math.max(...finite.map((c) => c.x + c.width));
+      const y = finite[0].y;
+      const h = Math.max(...finite.map((c) => c.height));
       if (!byPage.has(page)) byPage.set(page, []);
-      byPage.get(page)!.push({ x: minX, y, width: maxX - minX, height });
+      byPage.get(page)!.push({ x: minX, y, width: maxX - minX, height: h });
     }
   }
   return byPage;

@@ -6,15 +6,16 @@ export function normalize(items: TextItem[]): NormalizedDoc {
   for (const it of items) {
     const chars = [...it.str];
     if (chars.length === 0) continue;
-    const charWidth = it.width / chars.length;
+    const w = isFinite(it.width) && it.width > 0 ? it.width : 1;
+    const charWidth = w / chars.length;
     for (let c = 0; c < chars.length; c++) {
       text += chars[c];
       charMap.push({
         page: it.page,
-        x: it.x + charWidth * c,
-        y: it.y,
+        x: isFinite(it.x) ? it.x + charWidth * c : 0,
+        y: isFinite(it.y) ? it.y : 0,
         width: charWidth,
-        height: it.height,
+        height: isFinite(it.height) ? it.height : 0,
       });
     }
   }

@@ -23,21 +23,25 @@ export async function extractFromDocument(doc: PdfLike): Promise<TextItem[]> {
       const viewport = page.getViewport();
       const content = await page.getTextContent();
       const items = content?.items ?? [];
-      for (const it of items) {
-        if (!it || typeof it.str !== "string" || !it.str) continue;
-        if (!Array.isArray(it.transform)) continue;
-        const x = it.transform[4];
-        const yBottom = it.transform[5];
-        const y = viewport.height - yBottom - it.height;
-        out.push({
-          str: it.str,
-          page: p,
-          x,
-          y,
-          width: it.width,
-          height: it.height,
-        });
-      }
+        for (const it of items) {
+          if (!it || typeof it.str !== "string" || !it.str) continue;
+          if (!Array.isArray(it.transform)) continue;
+          const x = it.transform[4];
+          const yBottom = it.transform[5];
+          const w = it.width ?? 0;
+          const h = it.height ?? 0;
+          if (!isFinite(x) || !isFinite(yBottom) || !isFinite(w) || !isFinite(h)) continue;
+          const y = viewport.height - yBottom - h;
+          if (!isFinite(y)) continue;
+          out.push({
+            str: it.str,
+            page: p,
+            x,
+            y,
+            width: w,
+            height: h,
+          });
+        }
     } catch (e) {
       console.error(`[extractFromDocument] page ${p} failed, skipping`, e);
     }
