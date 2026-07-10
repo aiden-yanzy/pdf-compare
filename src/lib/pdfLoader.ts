@@ -1,4 +1,3 @@
-import "./streamPolyfill";
 import * as pdfjsLib from "pdfjs-dist";
 import PdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?worker";
 import { extractFromDocument, type PdfLike } from "../core/extractor";

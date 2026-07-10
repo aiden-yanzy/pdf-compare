@@ -8,6 +8,19 @@
   </head>
 
   <body>
+    <script>
+      // Polyfill ReadableStream asyncIterator for WKWebView (missing in Apple's JSC)
+      if (typeof ReadableStream.prototype[Symbol.asyncIterator] !== "function") {
+        ReadableStream.prototype[Symbol.asyncIterator] = function () {
+          const reader = this.getReader();
+          return {
+            next: () => reader.read(),
+            return: (v) => (reader.releaseLock(), Promise.resolve({ done: true, value: v })),
+            [Symbol.asyncIterator]() { return this },
+          };
+        };
+      }
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
