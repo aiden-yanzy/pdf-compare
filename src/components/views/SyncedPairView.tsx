@@ -95,7 +95,7 @@ export function SyncedPairView({
               >
                 {/* base */}
                 <div className="flex items-start justify-center border rounded bg-muted/10 relative">
-                  {row.basePage > 0 ? (
+                  {row.basePage > 0 && base.pages[row.basePage - 1] ? (
                     <PdfCanvas
                       page={base.pages[row.basePage - 1]}
                       scale={scale}
@@ -105,6 +105,13 @@ export function SyncedPairView({
                       )}
                       mode="subtle"
                     />
+                  ) : row.basePage > 0 ? (
+                    <div
+                      className="flex items-center justify-center text-muted-foreground text-sm"
+                      style={{ minHeight: rowH }}
+                    >
+                      加载中…
+                    </div>
                   ) : (
                     <div
                       className="flex items-center justify-center text-muted-foreground text-sm"
@@ -121,7 +128,7 @@ export function SyncedPairView({
                 </div>
                 {/* compare */}
                 <div className="flex items-start justify-center border rounded bg-muted/10 relative">
-                  {row.comparePage > 0 ? (
+                  {row.comparePage > 0 && cmp.pages[row.comparePage - 1] ? (
                     <PdfCanvas
                       page={cmp.pages[row.comparePage - 1]}
                       scale={scale}
@@ -131,6 +138,13 @@ export function SyncedPairView({
                       )}
                       mode="subtle"
                     />
+                  ) : row.comparePage > 0 ? (
+                    <div
+                      className="flex items-center justify-center text-muted-foreground text-sm"
+                      style={{ minHeight: rowH }}
+                    >
+                      加载中…
+                    </div>
                   ) : (
                     <div
                       className="flex items-center justify-center text-muted-foreground text-sm"
