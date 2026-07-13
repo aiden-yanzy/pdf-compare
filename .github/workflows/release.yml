@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            ext: ""
+            platform: linux
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            ext: ".exe"
+            platform: windows
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            ext: ""
+            platform: macos
+          - os: macos-13
+            target: x86_64-apple-darwin
+            ext: ""
+            platform: macos
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install Linux deps
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev libappindicator3-dev \
+            librsvg2-dev patchelf libssl-dev \
+            libgtk-3-dev libjavascriptcoregtk-4.1-dev \
+            libsoup-3.0-dev
+
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: --target ${{ matrix.target }}
+          tagName: ${{ github.ref_name }}
+          releaseName: "PDF对比 ${{ github.ref_name }}"
+          releaseBody: "构建于 ${{ github.ref_name }}"
+          releaseDraft: true
