@@ -1,17 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { extractTextItems } from "../lib/pdfLoader";
 import { comparePdfs } from "../core/pipeline";
 import { useCompareStore } from "../store/useCompareStore";
-
-function polyfillCheck() {
-  const proto = ReadableStream.prototype as unknown as Record<
-    string | symbol,
-    unknown
-  >;
-  return typeof proto[Symbol.asyncIterator] === "function";
-}
 
 interface Props {
   onReady?: (base: ArrayBuffer, cmp: ArrayBuffer) => void;
@@ -24,14 +16,6 @@ export function UploadPanel({ onReady }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
-
-  useEffect(() => {
-    const ok = polyfillCheck();
-    console.info(
-      `[UploadPanel] RS.asyncIterator polyfill: ${ok ? "READY" : "MISSING"}`,
-      "app version: inline-polyfill"
-    );
-  }, []);
 
   async function readFile(f: File, set: (b: ArrayBuffer) => void) {
     set(await f.arrayBuffer());
@@ -76,12 +60,7 @@ export function UploadPanel({ onReady }: Props) {
 
   return (
     <Card className="p-6 flex flex-col gap-4 max-w-xl mx-auto mt-10">
-      <h1 className="text-xl font-semibold">
-        PDF 内容对比
-        <span className={`ml-2 text-xs font-normal px-1.5 py-0.5 rounded ${polyfillCheck() ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
-          {polyfillCheck() ? "polyfill OK" : "polyfill MISSING"}
-        </span>
-      </h1>
+      <h1 className="text-xl font-semibold">PDF 内容对比</h1>
       <label className="flex flex-col gap-1">
         <span className="text-sm text-muted-foreground">基准 PDF</span>
         <input

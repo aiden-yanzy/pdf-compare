@@ -3,7 +3,7 @@ import { extractFromDocument, type PdfLike } from "../../src/core/extractor";
 
 function mockDoc(): PdfLike {
   const makePage = (str: string, pageY: number) => ({
-    getViewport: () => ({ height: 800 }),
+    getViewport: () => ({ width: 600, height: 800 }),
     getTextContent: async () => ({
       items: [
         { str, transform: [1, 0, 0, 1, 10, pageY], width: 50, height: 12 },
