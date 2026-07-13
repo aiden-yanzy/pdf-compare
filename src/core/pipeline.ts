@@ -4,6 +4,7 @@ import { tokenize } from "./tokenizer";
 import { diffWords } from "./diff";
 import { markDrift } from "./drift";
 import { mapHighlights } from "./mapper";
+import { alignPages, type PageMapping } from "./align";
 
 export interface CompareStats {
   insert: number;
@@ -17,6 +18,7 @@ export interface CompareResult {
   stats: CompareStats;
   baseText: string;
   compareText: string;
+  pageMapping: PageMapping[] | null;
 }
 
 export function comparePdfs(
@@ -30,6 +32,7 @@ export function comparePdfs(
   let ops = diffWords(baseWords, compareWords);
   ops = markDrift(ops, baseDoc, compareDoc);
   const highlights = mapHighlights(ops, baseDoc, compareDoc);
+  const pageMapping = alignPages(baseItems, compareItems);
   const stats: CompareStats = { insert: 0, delete: 0, replace: 0, drift: 0 };
   for (const op of ops) {
     if (op.type === "insert") stats.insert++;
@@ -43,5 +46,6 @@ export function comparePdfs(
     stats,
     baseText: baseDoc.text,
     compareText: compareDoc.text,
+    pageMapping,
   };
 }

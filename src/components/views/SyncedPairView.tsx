@@ -4,6 +4,7 @@ import { ScrollArea } from "../ui/scroll-area";
 import { usePdfDocument } from "../../lib/usePdfDocument";
 import { useCompareStore } from "../../store/useCompareStore";
 import type { Highlight } from "../../core/types";
+import type { PageMapping } from "../../core/align";
 
 interface Props {
   baseBuf: ArrayBuffer;
@@ -34,6 +35,11 @@ function usePages(doc: any, scale: number) {
   return { pages, heights };
 }
 
+function pageHeight(heights: number[], pageNum: number): number {
+  if (pageNum < 1 || pageNum > heights.length) return 200;
+  return heights[pageNum - 1] || 200;
+}
+
 export function SyncedPairView({
   baseBuf,
   compareBuf,
@@ -42,9 +48,27 @@ export function SyncedPairView({
   const baseDoc = usePdfDocument(baseBuf);
   const cmpDoc = usePdfDocument(compareBuf);
   const highlights = useCompareStore((s) => s.result?.highlights ?? []);
+  const pageMapping = useCompareStore((s) => s.result?.pageMapping);
   const base = usePages(baseDoc, scale);
   const cmp = usePages(cmpDoc, scale);
-  const maxPages = Math.max(base.pages.length, cmp.pages.length);
+
+  const rows = useMemo(() => {
+    if (pageMapping && pageMapping.length > 0) return pageMapping;
+
+    const n = base.pages.length;
+    const m = cmp.pages.length;
+    const max = Math.max(n, m);
+    const fallback: PageMapping[] = [];
+    for (let i = 1; i <= max; i++) {
+      fallback.push({
+        basePage: i <= n ? i : 0,
+        comparePage: i <= m ? i : 0,
+        similarity: 0,
+        label: i <= n && i <= m ? "match" : i <= n ? "removed" : "added",
+      });
+    }
+    return fallback;
+  }, [pageMapping, base.pages.length, cmp.pages.length]);
 
   return (
     <ScrollArea className="h-full border rounded">
@@ -58,25 +82,26 @@ export function SyncedPairView({
           </div>
         </div>
         <div className="flex flex-col gap-2">
-          {Array.from({ length: maxPages }, (_, i) => {
-            const baseH = base.heights[i] || 0;
-            const cmpH = cmp.heights[i] || 0;
-            const rowH = Math.max(baseH, cmpH) || 200;
+          {rows.map((row, idx) => {
+            const baseH = pageHeight(base.heights, row.basePage);
+            const cmpH = pageHeight(cmp.heights, row.comparePage);
+            const rowH = Math.max(baseH, cmpH);
+
             return (
               <div
-                key={i}
+                key={idx}
                 className="grid grid-cols-2 gap-3"
                 style={{ minHeight: rowH }}
               >
                 {/* base */}
-                <div className="flex items-start justify-center border rounded bg-muted/10">
-                  {base.pages[i] ? (
+                <div className="flex items-start justify-center border rounded bg-muted/10 relative">
+                  {row.basePage > 0 ? (
                     <PdfCanvas
-                      page={base.pages[i]}
+                      page={base.pages[row.basePage - 1]}
                       scale={scale}
                       highlights={highlights.filter(
                         (h: Highlight) =>
-                          h.side === "base" && h.page === i + 1
+                          h.side === "base" && h.page === row.basePage
                       )}
                       mode="subtle"
                     />
@@ -85,19 +110,24 @@ export function SyncedPairView({
                       className="flex items-center justify-center text-muted-foreground text-sm"
                       style={{ minHeight: rowH }}
                     >
-                      第 {i + 1} 页（无）
+                      （无）
                     </div>
+                  )}
+                  {row.label !== "match" && (
+                    <span className="absolute top-1 left-1 text-[10px] px-1 rounded bg-muted text-muted-foreground">
+                      {row.label === "added" ? "新增" : row.label === "removed" ? "移除" : row.label}
+                    </span>
                   )}
                 </div>
                 {/* compare */}
-                <div className="flex items-start justify-center border rounded bg-muted/10">
-                  {cmp.pages[i] ? (
+                <div className="flex items-start justify-center border rounded bg-muted/10 relative">
+                  {row.comparePage > 0 ? (
                     <PdfCanvas
-                      page={cmp.pages[i]}
+                      page={cmp.pages[row.comparePage - 1]}
                       scale={scale}
                       highlights={highlights.filter(
                         (h: Highlight) =>
-                          h.side === "compare" && h.page === i + 1
+                          h.side === "compare" && h.page === row.comparePage
                       )}
                       mode="subtle"
                     />
@@ -106,8 +136,13 @@ export function SyncedPairView({
                       className="flex items-center justify-center text-muted-foreground text-sm"
                       style={{ minHeight: rowH }}
                     >
-                      第 {i + 1} 页（无）
+                      （无）
                     </div>
+                  )}
+                  {row.label !== "match" && (
+                    <span className="absolute top-1 left-1 text-[10px] px-1 rounded bg-muted text-muted-foreground">
+                      {row.label === "added" ? "新增" : row.label === "removed" ? "移除" : row.label}
+                    </span>
                   )}
                 </div>
               </div>
