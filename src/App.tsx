@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "./components/ui/tabs";
 import { UploadPanel } from "./components/UploadPanel";
-import { SideBySideView } from "./components/views/SideBySideView";
+import { SyncedPairView } from "./components/views/SyncedPairView";
 import { UnifiedView } from "./components/views/UnifiedView";
 import { OverlayView } from "./components/views/OverlayView";
 import { DiffSidebar } from "./components/DiffSidebar";
@@ -34,7 +34,7 @@ export default function App() {
             <TabsTrigger value="overlay">叠加</TabsTrigger>
           </TabsList>
           <TabsContent value="side" className="flex-1 min-h-0">
-            <SideBySideView baseBuf={bufs.base} compareBuf={bufs.cmp} />
+            <SyncedPairView baseBuf={bufs.base} compareBuf={bufs.cmp} />
           </TabsContent>
           <TabsContent value="unified" className="flex-1 min-h-0">
             <UnifiedView />

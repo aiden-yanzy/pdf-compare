@@ -7,9 +7,10 @@ interface Props {
   side: "base" | "compare";
   highlights: Highlight[];
   scale?: number;
+  mode?: "subtle" | "bold";
 }
 
-export function PdfPages({ doc, side, highlights, scale = 1.2 }: Props) {
+export function PdfPages({ doc, side, highlights, scale = 1.2, mode = "subtle" }: Props) {
   const [pages, setPages] = useState<any[]>([]);
   useEffect(() => {
     if (!doc) return;
@@ -27,14 +28,15 @@ export function PdfPages({ doc, side, highlights, scale = 1.2 }: Props) {
   return (
     <div className="flex flex-col items-center gap-4">
       {pages.map((page, idx) => (
-        <PdfCanvas
-          key={idx}
-          page={page}
-          scale={scale}
-          highlights={highlights.filter(
-            (h) => h.side === side && h.page === idx + 1
-          )}
-        />
+          <PdfCanvas
+            key={idx}
+            page={page}
+            scale={scale}
+            highlights={highlights.filter(
+              (h) => h.side === side && h.page === idx + 1
+            )}
+            mode={mode}
+          />
       ))}
     </div>
   );
