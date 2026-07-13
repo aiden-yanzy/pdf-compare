@@ -1,5 +1,9 @@
 import type { Word, DiffOp } from "./types";
 
+function norm(w: string): string {
+  return w.replace(/\s+/g, "").replace(/[\u00A0\u3000]/g, "");
+}
+
 export function diffWords(base: Word[], compare: Word[]): DiffOp[] {
   const n = base.length;
   const m = compare.length;
@@ -9,7 +13,7 @@ export function diffWords(base: Word[], compare: Word[]): DiffOp[] {
   for (let i = n - 1; i >= 0; i--) {
     for (let j = m - 1; j >= 0; j--) {
       dp[i][j] =
-        base[i].text === compare[j].text
+        norm(base[i].text) === norm(compare[j].text)
           ? dp[i + 1][j + 1] + 1
           : Math.max(dp[i + 1][j], dp[i][j + 1]);
     }
@@ -19,7 +23,7 @@ export function diffWords(base: Word[], compare: Word[]): DiffOp[] {
   let i = 0;
   let j = 0;
   while (i < n && j < m) {
-    if (base[i].text === compare[j].text) {
+    if (norm(base[i].text) === norm(compare[j].text)) {
       raw.push({ type: "equal", b: base[i], c: compare[j] });
       i++;
       j++;
