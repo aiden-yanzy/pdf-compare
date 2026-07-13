@@ -13,7 +13,7 @@ export function OverlayView({ compareBuf }: Props) {
   return (
     <ScrollArea className="h-full border rounded">
       {cmpDoc && (
-        <PdfPages doc={cmpDoc} side="compare" highlights={highlights} mode="bold" />
+        <PdfPages doc={cmpDoc} side="compare" highlights={highlights} mode="subtle" />
       )}
     </ScrollArea>
   );
