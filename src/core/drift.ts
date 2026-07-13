@@ -1,25 +1,26 @@
 import type { DiffOp, NormalizedDoc } from "./types";
 
+function pageOf(words: { charStart: number }[], doc: NormalizedDoc): number | undefined {
+  if (words.length === 0) return undefined;
+  return doc.charMap[words[0].charStart]?.page;
+}
+
 export function markDrift(
   ops: DiffOp[],
   baseDoc: NormalizedDoc,
   compareDoc: NormalizedDoc
 ): DiffOp[] {
   return ops.map((op) => {
-    if (op.type !== "equal") return op;
-    const bw = op.baseWords[0];
-    const cw = op.compareWords[0];
-    if (!bw || !cw) return { ...op, drifted: false };
-    const basePage = baseDoc.charMap[bw.charStart]?.page;
-    const comparePage = compareDoc.charMap[cw.charStart]?.page;
-    return {
-      ...op,
-      basePage,
-      comparePage,
-      drifted:
-        basePage !== undefined &&
-        comparePage !== undefined &&
-        basePage !== comparePage,
-    };
+    const bp = pageOf(op.baseWords, baseDoc);
+    const cp = pageOf(op.compareWords, compareDoc);
+    if (op.type === "equal") {
+      return {
+        ...op,
+        basePage: bp,
+        comparePage: cp,
+        drifted: bp !== undefined && cp !== undefined && bp !== cp,
+      };
+    }
+    return { ...op, basePage: bp, comparePage: cp };
   });
 }
